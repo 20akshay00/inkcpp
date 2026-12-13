@@ -36,49 +36,98 @@
  * set limitations which are required to minimize heap allocations.
  * if required you can set them to -x then, the system will use dynamic
  * allocation for this type, with an initial size of x.
+ * Each can be set from the build, e.g. -DINKCPP_LIMIT_THREAD_DEPTH=16, without editing this file.
  */
 namespace ink::config
 {
 /** amount of global variables in the script. */
-constexpr int limitGlobalVariables         = -50;
+#ifndef INKCPP_LIMIT_GLOBAL_VARIABLES
+#	define INKCPP_LIMIT_GLOBAL_VARIABLES -50
+#endif
+constexpr int limitGlobalVariables         = INKCPP_LIMIT_GLOBAL_VARIABLES;
 /** amount of simustanly registerd variable observers. */
-constexpr int limitGlobalVariableObservers = -10;
+#ifndef INKCPP_LIMIT_GLOBAL_VARIABLE_OBSERVERS
+#	define INKCPP_LIMIT_GLOBAL_VARIABLE_OBSERVERS -10
+#endif
+constexpr int limitGlobalVariableObservers = INKCPP_LIMIT_GLOBAL_VARIABLE_OBSERVERS;
 /** maximum amount of tunnel/choice inception. */
-constexpr int limitThreadDepth             = -10;
+#ifndef INKCPP_LIMIT_THREAD_DEPTH
+#	define INKCPP_LIMIT_THREAD_DEPTH -10
+#endif
+constexpr int limitThreadDepth             = INKCPP_LIMIT_THREAD_DEPTH;
 /** maximum size of the evaluation stack.
  * Each operation inside an expression needs at least 3 slots.
  * Also string building for choices with @c [] syntax will use the stack.
  */
-constexpr int limitEvalStackDepth          = -20;
+#ifndef INKCPP_LIMIT_EVAL_STACK_DEPTH
+#	define INKCPP_LIMIT_EVAL_STACK_DEPTH -20
+#endif
+constexpr int limitEvalStackDepth          = INKCPP_LIMIT_EVAL_STACK_DEPTH;
 /** maximum number of cascaded nodes.
  * beside stitches and knots, choices are also containers.
  */
-constexpr int limitContainerDepth          = -20;
+#ifndef INKCPP_LIMIT_CONTAINER_DEPTH
+#	define INKCPP_LIMIT_CONTAINER_DEPTH -20
+#endif
+constexpr int limitContainerDepth          = INKCPP_LIMIT_CONTAINER_DEPTH;
 /** number of lists which can be accessed with get_var
  *  before the story must continue
  * @attention list vars are only valid until the story continuous!
  */
-constexpr int limitEditableLists           = -5;
+#ifndef INKCPP_LIMIT_EDITABLE_LISTS
+#	define INKCPP_LIMIT_EDITABLE_LISTS -5
+#endif
+constexpr int limitEditableLists           = INKCPP_LIMIT_EDITABLE_LISTS;
 /** number of simultaneous active tags. */
-constexpr int limitActiveTags              = -10;
+#ifndef INKCPP_LIMIT_ACTIVE_TAGS
+#	define INKCPP_LIMIT_ACTIVE_TAGS -10
+#endif
+constexpr int limitActiveTags              = INKCPP_LIMIT_ACTIVE_TAGS;
 /** temporary variables and call stack. */
-constexpr int limitRuntimeStack            = -20;
+#ifndef INKCPP_LIMIT_RUNTIME_STACK
+#	define INKCPP_LIMIT_RUNTIME_STACK -20
+#endif
+constexpr int limitRuntimeStack            = INKCPP_LIMIT_RUNTIME_STACK;
 /** references and call stack. */
-constexpr int limitReferenceStack          = -20;
+#ifndef INKCPP_LIMIT_REFERENCE_STACK
+#	define INKCPP_LIMIT_REFERENCE_STACK -20
+#endif
+constexpr int limitReferenceStack          = INKCPP_LIMIT_REFERENCE_STACK;
 /** max number of elements in one output (a string is one element). */
-constexpr int limitOutputSize              = -100;
+#ifndef INKCPP_LIMIT_OUTPUT_SIZE
+#	define INKCPP_LIMIT_OUTPUT_SIZE -100
+#endif
+constexpr int limitOutputSize              = INKCPP_LIMIT_OUTPUT_SIZE;
 /** maximum number of text fragments between choices. */
-constexpr int limitStringTable             = -100;
+#ifndef INKCPP_LIMIT_STRING_TABLE
+#	define INKCPP_LIMIT_STRING_TABLE -100
+#endif
+constexpr int limitStringTable             = INKCPP_LIMIT_STRING_TABLE;
 /** max number of choices per choice. */
-constexpr int maxChoices                   = -10;
+#ifndef INKCPP_MAX_CHOICES
+#	define INKCPP_MAX_CHOICES -10
+#endif
+constexpr int maxChoices                   = INKCPP_MAX_CHOICES;
 /** max number of list types, and there total amount of flags. */
-constexpr int maxListTypes                 = -20;
+#ifndef INKCPP_MAX_LIST_TYPES
+#	define INKCPP_MAX_LIST_TYPES -20
+#endif
+constexpr int maxListTypes                 = INKCPP_MAX_LIST_TYPES;
 /** maximum number of defined list flags. */
-constexpr int maxFlags                     = -200;
+#ifndef INKCPP_MAX_FLAGS
+#	define INKCPP_MAX_FLAGS -200
+#endif
+constexpr int maxFlags                     = INKCPP_MAX_FLAGS;
 /** number of max initialized lists. */
-constexpr int maxLists                     = -50;
+#ifndef INKCPP_MAX_LISTS
+#	define INKCPP_MAX_LISTS -50
+#endif
+constexpr int maxLists                     = INKCPP_MAX_LISTS;
 /** max number of arguments for external functions (dynamic not possible). */
-constexpr int maxArrayCallArity            = 10;
+#ifndef INKCPP_MAX_ARRAY_CALL_ARITY
+#	define INKCPP_MAX_ARRAY_CALL_ARITY 10
+#endif
+constexpr int maxArrayCallArity            = INKCPP_MAX_ARRAY_CALL_ARITY;
 
 /** Staistiac data for different game elements.
  * use this to set you config settings appropriate to your scenario or just to get some insight.
