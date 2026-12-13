@@ -244,6 +244,11 @@ private:
 // dependend on rtti, exception and stl support not all arguments are needed
 #	pragma warning(disable : 4100)
 #endif
+#ifdef INKCPP_ASSERT_HANDLER
+/** Defined by the program when INKCPP_ASSERT_HANDLER names it; called with the message, never returns. */
+[[noreturn]] void INKCPP_ASSERT_HANDLER(const char* message);
+#endif
+
 /** Assert helper, not to be used directly, please use @ref inkAssert and @ref inkFail to be
  * enviroment agnostic. */
 template<typename... Args>
@@ -264,6 +269,9 @@ void ink_assert(bool condition, const char* msg = nullptr, Args... args)
 #endif
 #ifdef INK_ENABLE_EXCEPTIONS
 		throw ink_exception(msg);
+#elif defined(INKCPP_ASSERT_HANDLER)
+		// The program's own handler (it must not return), e.g. a crash screen on a console.
+		INKCPP_ASSERT_HANDLER(msg);
 #elif defined(INK_ENABLE_CSTD)
 		fprintf(stderr, "Ink Assert: %s\n", msg);
 		abort();
