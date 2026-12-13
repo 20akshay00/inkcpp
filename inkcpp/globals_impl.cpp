@@ -12,6 +12,8 @@
 #include "types.h"
 #include "value.h"
 
+#include <time.h>
+
 namespace ink::runtime::internal
 {
 globals_impl::globals_impl(const story_impl* story)
