@@ -7,6 +7,7 @@
 #include "runner_impl.h"
 
 #include "choice.h"
+#include <cstring>
 #include "command.h"
 #include "globals_impl.h"
 #include "header.h"
@@ -177,8 +178,11 @@ inline T runner_impl::read(optional<ip_t> pos)
 	// Sanity
 	inkAssert(ptr + sizeof(T) <= _story->end(), "Unexpected EOF in Ink execution");
 
-	// Read memory
-	T val = *( const T* ) ptr;
+	// Read memory. Instructions are packed at any byte offset, so the read may be unaligned:
+	// copy the bytes instead of dereferencing a cast pointer (undefined behaviour, and on ARMv5
+	// an unaligned 32-bit load returns a rotated word instead of faulting).
+	T val;
+	memcpy(&val, ptr, sizeof(T));
 
 	// Advance ip
 	if (! pos.has_value()) {

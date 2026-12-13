@@ -10,6 +10,8 @@
 #include "hungarian_solver.h"
 #include "system.h"
 #include "traits.h"
+
+#include <cstring>
 #include "header.h"
 #include "random.h"
 #include "string_utils.h"
@@ -38,7 +40,9 @@ void list_table::copy_lists(const data_t* src, data_t* dst)
 
 inline list_flag read_list_flag(const char*& ptr)
 {
-	list_flag result = *reinterpret_cast<const list_flag*>(ptr);
+	// The data may be unaligned: copy instead of dereferencing a cast pointer (see runner_impl::read).
+	list_flag result;
+	memcpy(&result, ptr, sizeof(list_flag));
 	ptr += sizeof(list_flag);
 	return result;
 }
