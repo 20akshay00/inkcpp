@@ -77,6 +77,8 @@ constexpr int maxListTypes                 = -20;
 constexpr int maxFlags                     = -200;
 /** number of max initialized lists. */
 constexpr int maxLists                     = -50;
+/** bytes of the fixed block run-time strings live in (string_block.h). */
+constexpr int limitStringBytes             = 4096;
 /** max number of arguments for external functions (dynamic not possible). */
 constexpr int maxArrayCallArity            = 10;
 
@@ -103,6 +105,8 @@ namespace statistics
 	/** Statistiacs to managed strings, which are build at runtime. */
 	struct string_table {
 		container string_refs; /**< based on @ref limitStringTable */
+		container bytes;       /**< bytes in use in the string block, @ref limitStringBytes */
+		int       peak_bytes;  /**< the most bytes in use since the block was made */
 	};
 
 	/** Stastics for state managed for one runtime. */

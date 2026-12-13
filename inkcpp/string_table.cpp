@@ -11,9 +11,7 @@ namespace ink::runtime::internal
 {
 string_table::~string_table()
 {
-	// Delete all allocated strings
-	for (auto iter = _table.begin(); iter != _table.end(); ++iter)
-		delete[] iter.key();
+	// The strings' bytes go with _block.
 	_table.clear();
 }
 
@@ -34,17 +32,18 @@ char* string_table::duplicate(const char* str)
 
 char* string_table::create(size_t length)
 {
-	// allocate the string
-	/// @todo use continuous memory
-	char* data = new char[length];
+	// allocate the string in the fixed block
+	char* data = _block.allocate(static_cast<unsigned int>(length));
+	inkAssert(data != nullptr, "No room for a %u-byte string: raise config::limitStringBytes (now %u)",
+	          static_cast<unsigned>(length), static_cast<unsigned>(config::limitStringBytes));
 	if (data == nullptr)
 		return nullptr;
 
 	// Add to the tree
 	bool success = _table.insert(data, true); // TODO: Should it start as used?
-	inkAssert(success, "String table is full, unable to add new data.");
+	inkAssert(success, "Too many strings at once: raise config::limitStringTable (now %d)", config::limitStringTable);
 	if (! success) {
-		delete[] data;
+		_block.release(data);
 		return nullptr;
 	}
 
@@ -79,7 +78,7 @@ void string_table::gc()
 		// If the string is not used
 		if (! *iter) {
 			// Delete it
-			delete[] iter.key();
+			_block.release(iter.key());
 			_table.erase(iter);
 
 			// Re-establish iterator at last position
@@ -150,6 +149,8 @@ config::statistics::string_table string_table::statistics() const
 {
 	return config::statistics::string_table{
 	    {static_cast<int>(_table.max_size()), static_cast<int>(_table.size())},
+	    {static_cast<int>(_block.capacity()), static_cast<int>(_block.bytes_in_use())},
+	    static_cast<int>(_block.peak_bytes_in_use()),
 	};
 }
 

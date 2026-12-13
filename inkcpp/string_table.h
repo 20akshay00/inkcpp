@@ -10,6 +10,7 @@
 #include "config.h"
 #include "system.h"
 #include "snapshot_impl.h"
+#include "string_block.h"
 
 namespace ink::runtime::internal
 {
@@ -49,6 +50,7 @@ public:
 private:
 	avl_array < const char*, bool, ink::size_t,
 	    config::limitStringTable<0, abs(config::limitStringTable)> _table;
+	string_block                                                   _block; ///< the strings' bytes
 	static constexpr const char*                                   EMPTY_STRING = "\x03";
 };
 } // namespace ink::runtime::internal

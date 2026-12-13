@@ -29,7 +29,7 @@ list(
 	value.cpp
 	tuple.hpp
 	string_table.h
-	string_table.cpp
+	string_table.cpp string_block.cpp
 	list_table.h
 	list_table.cpp
 	list_impl.h
