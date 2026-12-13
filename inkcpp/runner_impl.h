@@ -299,7 +299,11 @@ public:
 		{
 			if (index >= _threadDone.capacity()) {
 				inkAssert(index == _threadDone.capacity(), "Threads should only be created incremental");
-				_threadDone.resize(static_cast<size_t>(_threadDone.capacity() * 1.5));
+				if constexpr (dynamic) {
+					_threadDone.resize(static_cast<size_t>(_threadDone.capacity() * 1.5));
+				} else {
+					inkFail("Too many threads: raise config::limitThreadDepth");
+				}
 			}
 			_threadDone.set(index, value);
 		}
