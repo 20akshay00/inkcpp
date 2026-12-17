@@ -56,8 +56,9 @@ namespace runtime
 			 */
 			void set(hash_t name, const value& val);
 
-			/** Always creates a new entry, shadowing existing.
-			 * Needed for e.g. recursion
+			/** Declares a temporary in the current frame. Like ink's own runtime, a frame holds
+			 * one value per name: declaring it again (a loop back into the same knot) overwrites
+			 * it. A call (recursion) starts a new frame, so it gets a new entry.
 			 * @sa set()
 			 */
 			void define(hash_t name, const value& val);
@@ -120,6 +121,11 @@ namespace runtime
 			void restore();
 			void forget();
 
+			/** Removes nulled entries, unless saved. Entries move, so only for a stack without thread
+			 * markers (whose jump counts are positions): the globals.
+			 */
+			void compact();
+
 			// copy new elements from _new, and delete elements now longer existing
 			bool migrate(basic_stack& _new);
 
@@ -136,6 +142,19 @@ namespace runtime
 		private:
 			entry&       add(hash_t name, const value& val);
 			const entry* pop();
+
+			// The entry `name` in the current frame, or nullptr
+			entry* find_in_frame(hash_t name);
+
+			// Overwrites `name` in the current frame, or adds it. Adds when the entry is under a save
+			// point, so restore() brings the old value back.
+			void overwrite_or_add(hash_t name, const value& val);
+
+			// After collapse_to_thread: nulls each entry a later one of the same name in its frame hides
+			void null_shadowed();
+
+			// Nulls the entries below `index`, in its frame, that have its name
+			void null_older_copies(size_t index);
 
 			entry* do_thread_jump_pop(const iterator& jump);
 

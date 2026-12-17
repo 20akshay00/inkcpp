@@ -35,7 +35,8 @@ add_executable(
 	Migration.cpp
 	MultiRunner.cpp
 	NotAnInkStory.cpp
-	Sequence.cpp)
+	Sequence.cpp
+	StackGrowth.cpp)
 
 target_link_libraries(inkcpp_test PUBLIC inkcpp inkcpp_compiler inkcpp_shared)
 target_include_directories(inkcpp_test PRIVATE ../shared/private/)

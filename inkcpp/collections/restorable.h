@@ -106,6 +106,35 @@ public:
 	// Checks if we have a save state
 	bool is_saved() const { return _save != ~0U; }
 
+	// Slots in use, nulled ones included, and the save point (valid while is_saved())
+	size_t used() const { return _pos; }
+
+	size_t save_point() const { return _save; }
+
+	ElementType& at(size_t index) { return _buffer[index]; }
+
+	// Whether restore() brings this element back as it was at save(): changing it in place would
+	// change the restored state.
+	bool is_saved_data(const ElementType* elem) const
+	{
+		return is_saved() && elem < _buffer + _save;
+	}
+
+	// Removes the elements isNull marks, keeping the order of the rest. Elements move down, so it
+	// suits only a collection without a save point whose elements don't count positions.
+	template<typename IsNullPredicate>
+	void compact(IsNullPredicate isNull)
+	{
+		inkAssert(_save == ~0U, "Can't compact a saved collection.");
+		size_t kept = 0;
+		for (size_t i = 0; i < _pos; ++i) {
+			if (! isNull(_buffer[i])) {
+				_buffer[kept++] = _buffer[i];
+			}
+		}
+		_pos = kept;
+	}
+
 	// Creates a save point which can later be restored to or forgotten
 	void save()
 	{

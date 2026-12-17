@@ -14,23 +14,20 @@ basic_stack::basic_stack(entry* data, size_t size)
 {
 }
 
-void basic_stack::set(hash_t name, const value& val)
-{
-	// If we have a save point, always add no matter what
-	if (base::is_saved()) {
-		add(name, val);
-		return;
-	}
+void basic_stack::set(hash_t name, const value& val) { overwrite_or_add(name, val); }
 
-	// Either set an existing variable or add it to the stack
-	value* existing = const_cast<value*>(get(name));
-	if (existing == nullptr)
+// Adding on every declaration grew the stack by one entry each time a story looped through a
+// `~ temp` (every choice, in a hub-and-loop story).
+void basic_stack::define(hash_t name, const value& val) { overwrite_or_add(name, val); }
+
+void basic_stack::overwrite_or_add(hash_t name, const value& val)
+{
+	entry* existing = find_in_frame(name);
+	if (existing == nullptr || base::is_saved_data(existing))
 		add(name, val);
 	else
-		*existing = val;
+		existing->data = val;
 }
-
-void basic_stack::define(hash_t name, const value& val) { add(name, val); }
 
 bool reverse_find_predicat(hash_t name, thread_t& skip, uint32_t& jumping, entry& e)
 {
@@ -137,19 +134,15 @@ const value* basic_stack::get(hash_t name) const
 
 value* basic_stack::get(hash_t name)
 {
+	entry* found = find_in_frame(name);
+	return found == nullptr ? nullptr : &found->data;
+}
+
+entry* basic_stack::find_in_frame(hash_t name)
+{
 	// Find whatever comes first: a matching entry or a stack frame entry
 	entry* found = base::reverse_find(reverse_find_predicat_operator(name));
-
-	// If nothing found, no value
-	if (found == nullptr)
-		return nullptr;
-
-	// If we found something of that name, return the value
-	if (found->name == name)
-		return &found->data;
-
-	// Otherwise, nothing in this stack frame
-	return nullptr;
+	return found != nullptr && found->name == name ? found : nullptr;
 }
 
 value* basic_stack::get_from_frame(int ci, hash_t name)
@@ -496,6 +489,45 @@ void basic_stack::collapse_to_thread(thread_t thread)
 
 	// No more threads. Clear next thread counter
 	_next_thread = 0;
+
+	// Remove the entries nulled above. Left in place they were never reused: every choice buried
+	// the other choices' scope blocks under the next entries pushed. Moving entries is safe here:
+	// the only entries that count positions (thread starts, thread ends, jump markers) are now all
+	// nulled. Under a save point the saved positions must stay, so it waits for the next choice.
+	if (! base::is_saved()) {
+		null_shadowed();
+		base::compact(is_entry_null);
+	}
+}
+
+void basic_stack::null_shadowed()
+{
+	// With the thread markers gone, the chosen thread's variables join the frame it was forked
+	// from. Where both hold a name (a thread declared a temporary its parent has, as a recursive
+	// thread does), only the top one can ever be read. Ink's own runtime keeps one value per name in
+	// a frame too.
+	for (size_t i = base::used(); i-- > 0;) {
+		null_older_copies(i);
+	}
+}
+
+void basic_stack::null_older_copies(size_t index)
+{
+	const entry& top = base::at(index);
+	if (is_entry_null(top) || top.name == InvalidHash) {
+		return;
+	}
+	// Down to the next frame or thread marker (name InvalidHash): below it, a name is another
+	// variable. Nulled entries keep their place, so the markers' jump counts stay right.
+	for (size_t i = index; i-- > 0;) {
+		entry& below = base::at(i);
+		if (below.name == InvalidHash) {
+			return;
+		}
+		if (below.name == top.name) {
+			below.name = NulledHashId;
+		}
+	}
 }
 
 void basic_stack::save()
@@ -516,7 +548,27 @@ void basic_stack::restore()
 
 void basic_stack::forget()
 {
+	if (! base::is_saved()) {
+		base::forget([](entry& elem) { elem.name = ~0U; });
+		return;
+	}
+	const size_t first_added = base::save_point();
+	const size_t end         = base::used();
 	base::forget([](entry& elem) { elem.name = ~0U; });
+
+	// Under the save point, set() added a copy rather than change a value restore() would need.
+	// Kept now, the copy hides the old entry for good: null that one. Left alone, every global a
+	// story changed after a line's end stayed twice, so the globals grew with every line.
+	for (size_t i = first_added; i < end; ++i) {
+		null_older_copies(i);
+	}
+}
+
+void basic_stack::compact()
+{
+	if (! base::is_saved()) {
+		base::compact(is_entry_null);
+	}
 }
 
 entry& basic_stack::add(hash_t name, const value& val) { return base::push({name, val}); }

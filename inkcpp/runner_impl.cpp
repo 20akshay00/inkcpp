@@ -486,8 +486,16 @@ frame_type runner_impl::execute_return()
 		// if we return but there is a divert target on top of
 		// the evaluation stack, we should follow this instead
 		// inkproof: I060
+		// `->-> target` returns, then diverts: ink's own runtime pops the tunnel and pushes nothing
+		// (a `->->` at the target finds no tunnel). Starting a new tunnel frame here left one frame
+		// on the callstack for every such return.
 		if (! _eval.is_empty() && _eval.top().type() == value_type::divert) {
-			start_frame<frame_type::tunnel>(_eval.pop().get<value_type::divert>());
+			const bool record_visits    = true;
+			const bool track_knot_visit = true;
+			jump(
+			    _story->instructions() + _eval.pop().get<value_type::divert>(), record_visits,
+			    track_knot_visit
+			);
 			return type;
 		}
 	}
